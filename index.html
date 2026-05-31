@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYS Academy Quiz System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#07111f,#10233d,#0f172a);
+color:#fff;min-height:100vh;overflow-x:hidden;
+}
+.hero-bg{
+position:fixed;inset:0;
+background:url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1600&auto=format&fit=crop') center/cover;
+opacity:.15;z-index:-1}
+.container{max-width:1200px;margin:auto;padding:20px}
+.glass{
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(12px);
+border:1px solid rgba(255,255,255,.15);
+border-radius:25px;
+box-shadow:0 10px 40px rgba(0,0,0,.4);
+}
+header{
+display:flex;justify-content:space-between;align-items:center;
+padding:20px;margin-bottom:20px
+}
+.logo{
+display:flex;align-items:center;gap:15px
+}
+.logo-circle{
+width:120px;height:120px;border-radius:50%;
+background:linear-gradient(135deg,#ffffff,#ffffff);
+display:flex;align-items:center;justify-content:center;
+font-size:24px;font-weight:bold
+}
+.progress-wrap{margin:20px 0}
+.progress{
+height:16px;background:rgba(255,255,255,.1);border-radius:30px;overflow:hidden
+}
+.progress-bar{
+height:100%;width:0%;
+background:linear-gradient(90deg,#00d4ff,#8b5cf6);
+transition:.4s
+}
+.timer{
+font-size:20px;font-weight:700;
+padding:12px 18px;border-radius:15px
+}
+.question-card{
+padding:30px;margin-top:20px;animation:fade .5s ease
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+.question-img{
+width:100%;max-height:300px;object-fit:cover;
+border-radius:20px;margin:15px 0
+}
+.options{
+display:grid;gap:15px;margin-top:20px
+}
+.option{
+padding:18px;border-radius:16px;cursor:pointer;
+background:rgba(255,255,255,.06);
+border:1px solid rgba(255,255,255,.12);
+transition:.3s
+}
+.option:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+.option.selected{
+border:2px solid #00d4ff;
+background:rgba(0,212,255,.15)
+}
+.nav-buttons{
+display:flex;justify-content:space-between;margin-top:25px
+}
+button{
+padding:14px 26px;border:none;border-radius:16px;
+background:linear-gradient(135deg,#00d4ff,#8b5cf6);
+color:#fff;font-weight:700;cursor:pointer;
+transition:.3s
+}
+button:hover{transform:scale(1.04)}
+.question-nav{
+display:flex;flex-wrap:wrap;gap:10px;margin-top:20px
+}
+.qnav{
+width:40px;height:40px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+background:rgba(255,255,255,.08);cursor:pointer
+}
+.qnav.active{background:#00d4ff}
+.result-page{
+display:none;padding:40px;margin-top:20px;text-align:center
+}
+.score{
+font-size:64px;font-weight:700;
+background:linear-gradient(135deg,#00d4ff,#8b5cf6);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.analytics{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;margin-top:30px
+}
+.analytics .card{padding:20px}
+.review{
+margin-top:30px;text-align:left
+}
+.review-item{
+padding:18px;margin:10px 0;border-radius:18px;
+background:rgba(255,255,255,.06)
+}
+.drag-zone,.drop-zone{
+padding:15px;border-radius:15px;margin:10px 0
+}
+.drag-zone{background:#172554}
+.drop-zone{
+border:2px dashed rgba(255,255,255,.4);
+min-height:60px
+}
+.draggable{
+padding:10px 16px;margin:8px;
+background:#00d4ff;border-radius:12px;
+display:inline-block;cursor:grab;color:#000;font-weight:700
+}
+.certificate{
+display:none;padding:40px;text-align:center
+}
+.cert-box{
+padding:50px;border:5px solid #fff;
+background:rgba(255,255,255,.08)
+}
+@media(max-width:768px){
+header{flex-direction:column;gap:15px}
+.score{font-size:48px}
+}
+</style>
+</head>
+<body>
+<div class="hero-bg"></div>
+<div class="container">
+<header class="glass">
+<div class="logo">
+<div class="logo-circle"><img src="logo for academy.png" height="70px" width="100px"></div>
+<div>
+<h1>CYS Academy</h1>
+<p>Advanced Revision Quiz System</p>
+</div>
+</div>
+<div class="timer glass" id="timer">60:00</div>
+</header>
+
+<div class="glass" style="padding:20px">
+<h2>Computer Science Revision Challenge</h2>
+<p>50 Professional Questions | Interactive Drag & Drop | Analytics | Certificate</p>
+<div class="progress-wrap">
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+</div>
+<div class="question-nav" id="questionNav"></div>
+</div>
+
+<div class="question-card glass" id="quizBox"></div>
+
+<div class="result-page glass" id="resultPage">
+<h1>Quiz Completed 🎉</h1>
+<div class="score" id="scoreText"></div>
+<h2 id="percentageText"></h2>
+
+<div class="analytics">
+<div class="card glass">
+<h3>Correct Answers</h3>
+<h1 id="correctCount"></h1>
+</div>
+<div class="card glass">
+<h3>Wrong Answers</h3>
+<h1 id="wrongCount"></h1>
+</div>
+<div class="card glass">
+<h3>Performance</h3>
+<h1 id="performance"></h1>
+</div>
+</div>
+
+<div class="review" id="reviewBox"></div>
+
+<button onclick="showCertificate()">Generate Certificate</button>
+</div>
+
+<div class="certificate glass" id="certificate">
+<div class="cert-box" style="
+background:linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+border:6px solid rgba(255,255,255,0.8);
+border-radius:30px;
+position:relative;
+overflow:hidden;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+">
+
+<div style="
+position:absolute;
+top:-60px;
+right:-60px;
+width:220px;
+height:220px;
+background:radial-gradient(circle,#00d4ff,#8b5cf6);
+opacity:0.25;
+border-radius:50%;
+"></div>
+
+<div style="
+position:absolute;
+bottom:-70px;
+left:-70px;
+width:240px;
+height:240px;
+background:radial-gradient(circle,#8b5cf6,#00d4ff);
+opacity:0.2;
+border-radius:50%;
+"></div>
+
+<div style="position:relative;z-index:2">
+
+<h3 style="
+letter-spacing:8px;
+font-size:20px;
+margin-bottom:10px;
+color:#cbd5e1;
+">CYS ACADEMY</h3>
+
+<h1 style="
+font-size:64px;
+font-weight:700;
+background:linear-gradient(135deg,#ffffff,#00d4ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+margin-bottom:20px;
+">
+Certificate
+</h1>
+
+<h2 style="
+font-size:28px;
+font-weight:300;
+margin-bottom:20px;
+color:#e2e8f0;
+">
+of Achievement
+</h2>
+
+<div style="
+width:120px;
+height:4px;
+background:linear-gradient(90deg,#00d4ff,#8b5cf6);
+margin:20px auto;
+border-radius:20px;
+"></div>
+
+<p style="
+font-size:22px;
+margin-top:30px;
+color:#cbd5e1;
+">
+This certificate is proudly presented to
+</p>
+
+<h1 style="
+font-size:58px;
+margin-top:20px;
+font-weight:700;
+color:#ffffff;
+text-shadow:0 0 20px rgba(255,255,255,0.3);
+">
+Ludy
+</h1>
+
+<p style="
+font-size:20px;
+margin-top:30px;
+line-height:1.8;
+max-width:800px;
+margin-left:auto;
+margin-right:auto;
+color:#e2e8f0;
+">
+For successfully completing the <b>Advanced Computer Science Revision Challenge</b>
+organized by <b>CYS Academy</b>, demonstrating excellent dedication,
+knowledge, and performance in Binary Systems, Spreadsheet Functions,
+and ICT Concepts.
+</p>
+
+<div style="
+display:flex;
+justify-content:space-around;
+flex-wrap:wrap;
+margin-top:50px;
+gap:20px;
+">
+
+<div>
+<h3 style="color:#00d4ff">Performance</h3>
+<p id="finalPercent" style="font-size:22px;font-weight:700"></p>
+</div>
+
+<div>
+<h3 style="color:#8b5cf6">Issued By</h3>
+<p style="font-size:22px;font-weight:700">CYS Academy</p>
+</div>
+
+<div>
+<h3 style="color:#00d4ff">Completion</h3>
+<p style="font-size:22px;font-weight:700">2026</p>
+</div>
+
+</div>
+
+<div style="margin-top:50px">
+<button onclick="window.print()" style="
+padding:16px 34px;
+font-size:18px;
+border-radius:18px;
+background:linear-gradient(135deg,#00d4ff,#8b5cf6);
+">
+🖨 Print Professional Certificate
+</button>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const questions = [
+{type:'mcq',q:'What is the base of the binary number system?',img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop',options:['2','8','10','16'],a:'2'},
+{type:'mcq',q:'Which digits are used in binary?',options:['0 and 1','1 and 2','0-9','A-F'],a:'0 and 1'},
+{type:'mcq',q:'What is the denary equivalent of 11111111?',options:['255','127','64','100'],a:'255'},
+{type:'mcq',q:'Which formula counts blank cells?',options:['COUNT','SUM','COUNTBLANK','AVERAGE'],a:'COUNTBLANK'},
+{type:'mcq',q:'What is the hexadecimal base?',options:['2','8','10','16'],a:'16'},
+{type:'mcq',q:'What is 41 in binary?',options:['101001','100001','111111','1100100'],a:'101001'},
+{type:'mcq',q:'What is 10011001 in denary?',options:['153','100','255','51'],a:'153'},
+{type:'mcq',q:'Which spreadsheet formula calculates average?',options:['AVG','AVERAGE','MEAN','MID'],a:'AVERAGE'},
+{type:'mcq',q:'Which formula finds maximum value?',options:['MAX','HIGH','UPPER','PEAK'],a:'MAX'},
+{type:'mcq',q:'What is 00001111 in denary?',options:['15','255','128','32'],a:'15'},
+{type:'mcq',q:'What is the result of 1 + 1 in binary?',options:['10','11','1','0'],a:'10'},
+{type:'mcq',q:'Which system uses A-F?',options:['Binary','Hexadecimal','Denary','Octal'],a:'Hexadecimal'},
+{type:'mcq',q:'Which formula counts cells with criteria?',options:['COUNTIF','COUNTA','SUMIF','MAXIF'],a:'COUNTIF'},
+{type:'mcq',q:'What is 67 in binary?',options:['1000011','111111','1010101','1100001'],a:'1000011'},
+{type:'mcq',q:'What is the denary equivalent of 01110100?',options:['116','100','72','140'],a:'116'},
+{type:'mcq',q:'Computers process data using?',options:['Logic Gates','Motors','Printers','Speakers'],a:'Logic Gates'},
+{type:'mcq',q:'Which formula counts non-empty cells?',options:['COUNTA','COUNTBLANK','MAX','COUNTIF'],a:'COUNTA'},
+{type:'mcq',q:'What is 255 in binary?',options:['11111111','10101010','10000000','11110000'],a:'11111111'},
+{type:'mcq',q:'Binary is known as?',options:['Base-2','Base-10','Base-16','Base-8'],a:'Base-2'},
+{type:'mcq',q:'Which formula gives total sum?',options:['SUM','COUNT','AVG','TOTAL'],a:'SUM'},
+{type:'mcq',q:'What is 127 in binary?',options:['1111111','1000000','1010101','1110000'],a:'1111111'},
+{type:'mcq',q:'What does COUNT do?',options:['Counts numbers','Adds numbers','Finds average','Finds blanks'],a:'Counts numbers'},
+{type:'mcq',q:'Which symbol represents ON in binary?',options:['1','0','2','A'],a:'1'},
+{type:'mcq',q:'Which formula finds minimum value?',options:['MIN','LOW','BOTTOM','LESS'],a:'MIN'},
+{type:'mcq',q:'What is 200 in binary?',options:['11001000','11111111','10101010','10000000'],a:'11001000'},
+{type:'mcq',q:'Which system humans commonly use?',options:['Denary','Binary','Hexadecimal','Octal'],a:'Denary'},
+{type:'mcq',q:'What is 86 in binary?',options:['1010110','1111111','1010101','1000000'],a:'1010110'},
+{type:'mcq',q:'What is 01111111 in denary?',options:['127','255','64','120'],a:'127'},
+{type:'mcq',q:'Which formula counts blank cells?',options:['COUNTBLANK','COUNT','COUNTA','SUM'],a:'COUNTBLANK'},
+{type:'mcq',q:'Binary addition carry occurs when?',options:['Sum > 1','Sum = 1','Sum = 0','Never'],a:'Sum > 1'},
+
+{type:'drag',q:'Drag the correct answer to match the number system.',pairs:[
+['Binary','Base-2'],['Denary','Base-10'],['Hexadecimal','Base-16']
+]},
+{type:'drag',q:'Match formulas with functions.',pairs:[
+['SUM','Adds values'],['AVERAGE','Finds mean'],['COUNTBLANK','Counts empty cells']
+]},
+{type:'drag',q:'Match binary values.',pairs:[
+['11111111','255'],['00001111','15'],['01110100','116']
+]},
+{type:'drag',q:'Match spreadsheet formulas.',pairs:[
+['MAX','Highest value'],['MIN','Lowest value'],['COUNTA','Non-empty cells']
+]},
+{type:'drag',q:'Match concepts.',pairs:[
+['Logic Gates','Computer processing'],['Binary','0 and 1'],['Hexadecimal','A-F']
+]},
+{type:'drag',q:'Match binary conversions.',pairs:[
+['41','101001'],['67','1000011'],['127','1111111']
+]},
+{type:'drag',q:'Match formulas.',pairs:[
+['COUNTIF','Counts with condition'],['COUNT','Counts numbers'],['SUM','Totals values']
+]},
+{type:'drag',q:'Match values.',pairs:[
+['10011001','153'],['11101110','238'],['10001111','143']
+]},
+{type:'drag',q:'Match terms.',pairs:[
+['Base-2','Binary'],['Base-10','Denary'],['Base-16','Hexadecimal']
+]},
+{type:'drag',q:'Match operations.',pairs:[
+['1+1','10'],['1+0','1'],['0+0','0']
+]},
+
+{type:'select',q:'Select the correct binary for 144',list:['10010000','11111111','10101010'],a:'10010000'},
+{type:'select',q:'Select the correct formula for total',list:['SUM','MAX','COUNT'],a:'SUM'},
+{type:'select',q:'Select the denary equivalent of 11111111',list:['255','127','15'],a:'255'},
+{type:'select',q:'Select the correct base for hexadecimal',list:['2','10','16'],a:'16'},
+{type:'select',q:'Select the correct formula to count blank cells',list:['COUNTBLANK','COUNT','SUM'],a:'COUNTBLANK'},
+{type:'select',q:'Select the binary equivalent of 200',list:['11001000','10101010','11110000'],a:'11001000'},
+{type:'select',q:'Select the formula for highest value',list:['MIN','MAX','SUM'],a:'MAX'},
+{type:'select',q:'Select the formula for average',list:['AVERAGE','SUM','COUNT'],a:'AVERAGE'},
+{type:'select',q:'Select the binary system digits',list:['0 and 1','0-9','A-F'],a:'0 and 1'},
+{type:'select',q:'Select the correct binary for 86',list:['1010110','1111111','1000000'],a:'1010110'}
+];
+
+let current=0;
+let answers={};
+let seconds=3600;
+
+function renderQuestion(){
+const q=questions[current];
+const box=document.getElementById('quizBox');
+document.getElementById('progressBar').style.width=((current+1)/questions.length*100)+'%';
+
+let html=`<h2>Question ${current+1} / ${questions.length}</h2><h3 style="margin-top:10px">${q.q}</h3>`;
+if(q.img){html+=`<img class="question-img" src="${q.img}">`}
+
+if(q.type==='mcq'){
+html+=`<div class="options">`;
+q.options.forEach(opt=>{
+html+=`<div class="option ${answers[current]===opt?'selected':''}" onclick="selectAnswer('${opt.replace(/'/g,"")}')">${opt}</div>`
+});
+html+=`</div>`;
+}
+else if(q.type==='select'){
+html+=`<select onchange="selectAnswer(this.value)" style="padding:15px;border-radius:12px;margin-top:20px;width:100%">
+<option>Select Answer</option>
+${q.list.map(i=>`<option>${i}</option>`).join('')}
+</select>`;
+}
+else if(q.type==='drag'){
+html+=`<div class="drag-zone">`;
+q.pairs.forEach((p,i)=>{
+html+=`<div class="draggable" draggable="true" ondragstart="drag(event)" id="drag${current}${i}">${p[1]}</div>`;
+});
+html+=`</div>`;
+q.pairs.forEach((p,i)=>{
+html+=`<div class="drop-zone" ondrop="drop(event,'${p[1]}')" ondragover="allowDrop(event)">
+<b>${p[0]}</b>
+</div>`;
+});
+}
+
+html+=`
+<div class="nav-buttons">
+<button onclick="prevQ()">Previous</button>
+${current<questions.length-1?
+'<button onclick="nextQ()">Next</button>':
+'<button onclick="submitQuiz()">Submit Quiz</button>'}
+</div>`;
+box.innerHTML=html;
+
+renderNav();
+}
+
+function renderNav(){
+const nav=document.getElementById('questionNav');
+nav.innerHTML='';
+questions.forEach((_,i)=>{
+nav.innerHTML+=`<div class="qnav ${i===current?'active':''}" onclick="gotoQ(${i})">${i+1}</div>`
+});
+}
+function gotoQ(i){current=i;renderQuestion()}
+function selectAnswer(a){
+    answers[current]=a;
+
+    const options=document.querySelectorAll('.option');
+
+    options.forEach(opt=>{
+        opt.classList.remove('selected');
+
+        if(opt.innerText===a){
+            opt.classList.add('selected');
+        }
+    });
+}
+function nextQ(){if(current<questions.length-1){current++;renderQuestion()}}
+function prevQ(){if(current>0){current--;renderQuestion()}}
+
+function allowDrop(ev){ev.preventDefault()}
+function drag(ev){ev.dataTransfer.setData("text",ev.target.innerHTML)}
+function drop(ev,correct){
+ev.preventDefault();
+const data=ev.dataTransfer.getData("text");
+ev.target.innerHTML += `<div style="margin-top:10px">${data}</div>`;
+answers[current]=(answers[current]||0)+(data===correct?1:0);
+}
+
+function submitQuiz(){
+let score=0;
+questions.forEach((q,i)=>{
+if(q.type==='mcq' || q.type==='select'){
+if(answers[i]===q.a)score++;
+}
+if(q.type==='drag'){
+score+=Math.min(answers[i]||0,3)/3;
+}
+});
+const percent=Math.round((score/questions.length)*100);
+
+document.getElementById('quizBox').style.display='none';
+document.getElementById('resultPage').style.display='block';
+
+document.getElementById('scoreText').innerText=score.toFixed(1)+' / '+questions.length;
+document.getElementById('percentageText').innerText=percent+'%';
+document.getElementById('correctCount').innerText=Math.round(score);
+document.getElementById('wrongCount').innerText=questions.length-Math.round(score);
+document.getElementById('performance').innerText=
+percent>=80?'Excellent':
+percent>=60?'Good':'Needs Improvement';
+
+document.getElementById('finalPercent').innerText='Final Score: '+percent+'%';
+
+let review='';
+questions.forEach((q,i)=>{
+review+=`<div class="review-item"><b>Q${i+1}:</b> ${q.q}<br>
+<b>Your Answer:</b> ${answers[i]||'No Answer'}<br>
+<b>Correct:</b> ${q.a || 'Interactive Drag & Drop'}
+</div>`;
+});
+document.getElementById('reviewBox').innerHTML=review;
+}
+
+function showCertificate(){
+document.getElementById('certificate').style.display='block';
+window.scrollTo(0,document.body.scrollHeight);
+}
+
+setInterval(()=>{
+seconds--;
+const m=Math.floor(seconds/60);
+const s=seconds%60;
+document.getElementById('timer').innerText=
+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+},1000);
+
+renderQuestion();
+</script>
+</body>
+</html>
